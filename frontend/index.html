@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenida - TechStore Autoservicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <style>
+        .welcome-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .welcome-logo {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-form {
+            margin: 2rem 0;
+        }
+
+        .welcome-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+            border: 3px solid #e1e8ed;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .welcome-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .welcome-btn {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .welcome-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .welcome-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .welcome-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e1e8ed;
+        }
+
+        .feature {
+            padding: 1rem;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-text {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-corner {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
+            .welcome-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .welcome-logo {
+                font-size: 3.5rem;
+            }
+
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+
+            .welcome-features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle" class="btn btn-secondary theme-toggle-corner" onclick="cambiarTema()">
+        🌙 Oscuro
+    </button>
+
+    <div class="welcome-container">
+        <div class="welcome-card">
+            <div class="welcome-logo">🛒</div>
+            <h1 class="welcome-title" id="app-name">TechStore Autoservicio</h1>
+            <p class="welcome-subtitle">Bienvenido a nuestra tienda de productos digitales</p>
+
+            <form class="welcome-form" id="welcome-form">
+                <input
+                    type="text"
+                    id="nombre-input"
+                    class="welcome-input"
+                    placeholder="Ingresa tu nombre para comenzar"
+                    required
+                    minlength="2"
+                    maxlength="50"
+                    autocomplete="name"
+                >
+
+                <button type="submit" class="welcome-btn" id="continuar-btn">
+                    Continuar →
+                </button>
+            </form>
+
+            <div class="welcome-features">
+                <div class="feature">
+                    <div class="feature-icon">💎</div>
+                    <div class="feature-text">Licencias de Software</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📚</div>
+                    <div class="feature-text">Cursos Online</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">✨</div>
+                    <div class="feature-text">Productos Digitales</div>
+                </div>
+            </div>
+
+            <p style="margin-top: 2rem; color: #7f8c8d; font-size: 0.9rem;">
+                Desarrollado por <strong id="estudiantes">Tobias Adriel Suarez</strong>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        // Actualizar nombre de la app y estudiantes desde config
+        document.getElementById('app-name').textContent = APP_CONFIG.NOMBRE;
+        document.getElementById('estudiantes').textContent = APP_CONFIG.ESTUDIANTES;
+
+        // Manejar el formulario
+        document.getElementById('welcome-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nombreInput = document.getElementById('nombre-input');
+            const nombre = nombreInput.value.trim();
+
+            if (nombre.length < 2) {
+                mostrarNotificacion('El nombre debe tener al menos 2 caracteres', 'error');
+                return;
+            }
+
+            // Guardar el nombre
+            guardarNombreCliente(nombre);
+
+            // Limpiar el carrito (por si había datos de una sesión anterior)
+            vaciarCarrito();
+
+            // Redirigir a la página de productos
+            window.location.href = 'productos.html';
+        });
+
+        // Focus automático en el input
+        document.getElementById('nombre-input').focus();
+
+        // Si ya hay un nombre guardado, mostrarlo
+        const nombreGuardado = obtenerNombreCliente();
+        if (nombreGuardado) {
+            document.getElementById('nombre-input').value = nombreGuardado;
+        }
+    </script>
+</body>
+</html>

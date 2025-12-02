@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket - TechStore Autoservicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .ticket-container {
+            max-width: 800px;
+            margin: 3rem auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .ticket-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 3px dashed var(--border-color);
+        }
+
+        .ticket-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .ticket-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .ticket-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-radius: 8px;
+        }
+
+        .ticket-info-item strong {
+            color: var(--primary-color);
+        }
+
+        .ticket-items {
+            margin-bottom: 2rem;
+        }
+
+        .ticket-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ticket-item:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-total {
+            text-align: right;
+            padding: 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .ticket-total-label {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ticket-total-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .ticket-footer {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 3px dashed var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .ticket-container,
+            .ticket-container * {
+                visibility: visible;
+            }
+            .ticket-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+            }
+            .ticket-actions {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .ticket-container {
+                padding: 2rem 1rem;
+                margin: 1rem;
+            }
+
+            .ticket-info {
+                grid-template-columns: 1fr;
+            }
+
+            .ticket-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container">
+        <div class="ticket-container" id="ticket-content">
+            <div class="ticket-header">
+                <div class="ticket-logo">🛒</div>
+                <h1 class="ticket-title" id="empresa-nombre">TechStore Autoservicio</h1>
+                <p>Ticket de Compra</p>
+            </div>
+
+            <div class="ticket-info">
+                <div class="ticket-info-item">
+                    <strong>Ticket #:</strong> <span id="ticket-id"></span>
+                </div>
+                <div class="ticket-info-item">
+                    <strong>Fecha:</strong> <span id="ticket-fecha"></span>
+                </div>
+                <div class="ticket-info-item">
+                    <strong>Cliente:</strong> <span id="ticket-cliente"></span>
+                </div>
+                <div class="ticket-info-item">
+                    <strong>Desarrollado por:</strong> <span id="ticket-estudiantes"></span>
+                </div>
+            </div>
+
+            <div class="ticket-items">
+                <h3 style="margin-bottom: 1rem;">Productos Comprados:</h3>
+                <div id="ticket-productos"></div>
+            </div>
+
+            <div class="ticket-total">
+                <div class="ticket-total-label">TOTAL</div>
+                <div class="ticket-total-amount" id="ticket-total"></div>
+            </div>
+
+            <div class="ticket-footer">
+                <p><strong>¡Gracias por su compra!</strong></p>
+                <p>Este es su comprobante de compra</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem;">
+                    TP Programación III - Sistema de Autoservicio
+                </p>
+            </div>
+        </div>
+
+        <div class="ticket-actions">
+            <button class="btn btn-primary btn-lg" onclick="descargarPDF()">
+                📥 Descargar PDF
+            </button>
+            <button class="btn btn-secondary btn-lg" onclick="window.print()">
+                🖨️ Imprimir
+            </button>
+            <button class="btn btn-success btn-lg" onclick="finalizar()">
+                ✓ Finalizar y Salir
+            </button>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        verificarNombreCliente();
+
+        document.getElementById('header').innerHTML = renderizarHeader('ticket');
+        document.getElementById('footer').innerHTML = renderizarFooter();
+
+        // Obtener datos de la venta
+        const ventaStr = sessionStorage.getItem('ultima_venta');
+
+        if (!ventaStr) {
+            window.location.href = 'productos.html';
+        }
+
+        const venta = JSON.parse(ventaStr);
+
+        // Renderizar ticket
+        document.getElementById('empresa-nombre').textContent = APP_CONFIG.NOMBRE;
+        document.getElementById('ticket-id').textContent = venta.id;
+        document.getElementById('ticket-fecha').textContent = formatearFecha(venta.fecha);
+        document.getElementById('ticket-cliente').textContent = venta.nombreCliente;
+        document.getElementById('ticket-estudiantes').textContent = APP_CONFIG.ESTUDIANTES;
+        document.getElementById('ticket-total').textContent = formatearPrecio(venta.total);
+
+        // Renderizar productos
+        const productosHTML = venta.productos.map(producto => `
+            <div class="ticket-item">
+                <div>
+                    <div><strong>${producto.nombre}</strong></div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                        ${formatearPrecio(producto.VentaProducto.precioUnitario)} x ${producto.VentaProducto.cantidad}
+                    </div>
+                </div>
+                <div style="font-weight: bold;">
+                    ${formatearPrecio(producto.VentaProducto.subtotal)}
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('ticket-productos').innerHTML = productosHTML;
+
+        function descargarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Configuración
+            doc.setFontSize(20);
+            doc.text(APP_CONFIG.NOMBRE, 105, 20, { align: 'center' });
+
+            doc.setFontSize(14);
+            doc.text('TICKET DE COMPRA', 105, 30, { align: 'center' });
+
+            // Información
+            doc.setFontSize(10);
+            doc.text(`Ticket #: ${venta.id}`, 20, 45);
+            doc.text(`Fecha: ${formatearFecha(venta.fecha)}`, 20, 52);
+            doc.text(`Cliente: ${venta.nombreCliente}`, 20, 59);
+
+            // Línea separadora
+            doc.line(20, 65, 190, 65);
+
+            // Productos
+            let y = 75;
+            doc.setFontSize(12);
+            doc.text('Productos:', 20, y);
+            y += 7;
+
+            doc.setFontSize(10);
+            venta.productos.forEach(producto => {
+                const linea = `${producto.nombre} x${producto.VentaProducto.cantidad} - ${formatearPrecio(producto.VentaProducto.subtotal)}`;
+
+                // Manejo de texto largo
+                const lines = doc.splitTextToSize(linea, 170);
+                lines.forEach(line => {
+                    doc.text(line, 20, y);
+                    y += 7;
+                });
+            });
+
+            // Línea separadora
+            y += 5;
+            doc.line(20, y, 190, y);
+
+            // Total
+            y += 10;
+            doc.setFontSize(14);
+            doc.text(`TOTAL: ${formatearPrecio(venta.total)}`, 190, y, { align: 'right' });
+
+            // Footer
+            y += 15;
+            doc.setFontSize(10);
+            doc.text('¡Gracias por su compra!', 105, y, { align: 'center' });
+            y += 7;
+            doc.text(`Desarrollado por: ${APP_CONFIG.ESTUDIANTES}`, 105, y, { align: 'center' });
+
+            // Descargar
+            doc.save(`ticket_${venta.id}.pdf`);
+
+            mostrarNotificacion('PDF descargado exitosamente', 'success');
+        }
+
+        function finalizar() {
+            // Limpiar datos de sesión
+            sessionStorage.removeItem('ultima_venta');
+            localStorage.removeItem(STORAGE_KEYS.NOMBRE_CLIENTE);
+
+            // Redirigir a encuesta
+            window.location.href = 'encuesta.html';
+        }
+    </script>
+</body>
+</html>

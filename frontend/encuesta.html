@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta - TechStore Autoservicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <style>
+        .encuesta-container {
+            max-width: 700px;
+            margin: 2rem auto;
+        }
+
+        .slider-container {
+            margin: 1.5rem 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 1rem 0;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-upload-area {
+            border: 3px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            word-break: break-word;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-color);
+        }
+
+        .file-upload-area p {
+            margin: 0.5rem 0;
+        }
+
+        .file-upload-area small {
+            display: block;
+            font-size: 0.85rem;
+        }
+
+        .file-preview {
+            margin-top: 1rem;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .file-preview img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .file-upload-area {
+                padding: 1.5rem 1rem;
+            }
+
+            .file-upload-area p {
+                font-size: 0.95rem;
+            }
+
+            .file-upload-area small {
+                font-size: 0.75rem;
+            }
+        }
+
+        .omitir-btn {
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.9rem;
+        }
+
+        .omitir-btn:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container encuesta-container">
+        <div class="card">
+            <h1 class="text-center mb-3">📝 Encuesta de Satisfacción</h1>
+            <p class="text-center text-secondary mb-4">
+                Tu opinión es muy importante para nosotros
+            </p>
+
+            <form id="form-encuesta">
+                <!-- Opinión (textarea) -->
+                <div class="form-group">
+                    <label class="form-label">
+                        ¿Qué te pareció tu experiencia de compra? <span style="color: red;">*</span>
+                    </label>
+                    <textarea
+                        id="opinion"
+                        class="form-textarea"
+                        required
+                        minlength="10"
+                        maxlength="1000"
+                        placeholder="Comparte tu opinión aquí (mínimo 10 caracteres)..."
+                    ></textarea>
+                    <small class="form-error" id="error-opinion"></small>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Email de contacto <span style="color: red;">*</span>
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        class="form-input"
+                        required
+                        placeholder="tu@email.com"
+                    >
+                    <small class="form-error" id="error-email"></small>
+                </div>
+
+                <!-- Checkbox -->
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input
+                            type="checkbox"
+                            id="acepta_terminos"
+                            required
+                            style="width: auto; height: 20px;"
+                        >
+                        <span>
+                            Acepto recibir información sobre productos y ofertas <span style="color: red;">*</span>
+                        </span>
+                    </label>
+                    <small class="form-error" id="error-terminos"></small>
+                </div>
+
+                <!-- Slider (puntuación) -->
+                <div class="form-group slider-container">
+                    <label class="form-label">
+                        ¿Cómo calificarías nuestro servicio? <span style="color: red;">*</span>
+                    </label>
+                    <div class="slider-value" id="puntuacion-display">5</div>
+                    <input
+                        type="range"
+                        id="puntuacion"
+                        class="slider"
+                        min="1"
+                        max="10"
+                        value="5"
+                        required
+                    >
+                    <div class="slider-labels">
+                        <span>1 - Muy malo</span>
+                        <span>10 - Excelente</span>
+                    </div>
+                </div>
+
+                <!-- File (imagen) -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Sube una captura de pantalla o imagen (opcional)
+                    </label>
+                    <label class="file-upload-area" for="imagen">
+                        <div style="font-size: 3rem;">📷</div>
+                        <p>Haz clic aquí para subir una imagen</p>
+                        <small>Formatos: JPG, PNG, GIF (Máx 5MB)</small>
+                    </label>
+                    <input
+                        type="file"
+                        id="imagen"
+                        accept="image/*"
+                        style="display: none;"
+                    >
+                    <div class="file-preview" id="preview-container" style="display: none;">
+                        <img id="preview" src="" alt="Vista previa">
+                    </div>
+                    <small class="form-error" id="error-imagen"></small>
+                </div>
+
+                <div class="flex flex-column gap-2 mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        ✓ Enviar Encuesta
+                    </button>
+                    <button type="button" class="omitir-btn" onclick="omitirEncuesta()">
+                        Omitir encuesta y volver al inicio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de agradecimiento -->
+    <div id="modal-gracias" class="modal">
+        <div class="modal-content">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="font-size: 5rem;">🎉</div>
+                <h2>¡Gracias por tu opinión!</h2>
+                <p class="text-secondary mt-2 mb-4">
+                    Tu feedback nos ayuda a mejorar cada día
+                </p>
+                <button class="btn btn-primary btn-lg" onclick="volverInicio()">
+                    Volver al Inicio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        document.getElementById('header').innerHTML = renderizarHeader('encuesta');
+        document.getElementById('footer').innerHTML = renderizarFooter();
+
+        // Slider
+        const slider = document.getElementById('puntuacion');
+        const display = document.getElementById('puntuacion-display');
+
+        slider.addEventListener('input', () => {
+            display.textContent = slider.value;
+        });
+
+        // Preview de imagen
+        document.getElementById('imagen').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                // Validar tamaño
+                if (file.size > 5 * 1024 * 1024) {
+                    document.getElementById('error-imagen').textContent = 'La imagen no debe superar 5MB';
+                    e.target.value = '';
+                    return;
+                }
+
+                // Mostrar preview
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    document.getElementById('preview').src = event.target.result;
+                    document.getElementById('preview-container').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+                document.getElementById('error-imagen').textContent = '';
+            }
+        });
+
+        // Envío del formulario
+        document.getElementById('form-encuesta').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Limpiar errores
+            document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+
+            // Validaciones
+            let valid = true;
+
+            const opinion = document.getElementById('opinion').value.trim();
+            if (opinion.length < 10) {
+                document.getElementById('error-opinion').textContent = 'La opinión debe tener al menos 10 caracteres';
+                valid = false;
+            }
+
+            const email = document.getElementById('email').value.trim();
+            if (!email || !email.includes('@')) {
+                document.getElementById('error-email').textContent = 'Email inválido';
+                valid = false;
+            }
+
+            const acepta = document.getElementById('acepta_terminos').checked;
+            if (!acepta) {
+                document.getElementById('error-terminos').textContent = 'Debe aceptar los términos';
+                valid = false;
+            }
+
+            if (!valid) {
+                mostrarNotificacion('Por favor, corrige los errores del formulario', 'error');
+                return;
+            }
+
+            // Preparar datos
+            const formData = new FormData();
+            formData.append('opinion', opinion);
+            formData.append('email', email);
+            formData.append('acepta_terminos', acepta);
+            formData.append('puntuacion', document.getElementById('puntuacion').value);
+
+            const imagenFile = document.getElementById('imagen').files[0];
+            if (imagenFile) {
+                formData.append('imagen', imagenFile);
+            }
+
+            // Enviar
+            try {
+                const resultado = await enviarEncuesta(formData);
+                abrirModal('modal-gracias');
+            } catch (error) {
+                console.error('Error:', error);
+                mostrarNotificacion('Error al enviar la encuesta', 'error');
+            }
+        });
+
+        function omitirEncuesta() {
+            if (confirm('¿Estás seguro que deseas omitir la encuesta?')) {
+                volverInicio();
+            }
+        }
+
+        function volverInicio() {
+            // Limpiar datos
+            sessionStorage.clear();
+            localStorage.removeItem(STORAGE_KEYS.NOMBRE_CLIENTE);
+
+            // Redirigir
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

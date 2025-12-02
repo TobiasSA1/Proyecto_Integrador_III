@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+
+# Base de datos
+*.sqlite
+*.db
+
+# Archivos de entorno
+.env
+.env.local
+
+# Archivos subidos
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build
+dist/
+build/

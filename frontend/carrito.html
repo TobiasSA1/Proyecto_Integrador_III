@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - TechStore Autoservicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <style>
+        .carrito-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--surface-color);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .item-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .item-price {
+            color: var(--success-color);
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .quantity-display {
+            min-width: 50px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .item-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .carrito-summary {
+            background: var(--surface-color);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .summary-total {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .carrito-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .item-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .carrito-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container">
+        <h1 class="text-center mb-4">🛒 Mi Carrito</h1>
+
+        <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- Lista de productos -->
+            <div>
+                <div id="carrito-items"></div>
+            </div>
+
+            <!-- Resumen -->
+            <div>
+                <div class="carrito-summary">
+                    <h2 class="mb-3">Resumen de Compra</h2>
+                    <div id="carrito-summary-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="modal-confirmar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirmar Compra</h2>
+                <button class="modal-close" onclick="cerrarModal('modal-confirmar')">×</button>
+            </div>
+            <p>¿Está seguro que desea finalizar la compra?</p>
+            <p><strong>Total: <span id="total-modal"></span></strong></p>
+            <div class="modal-buttons flex gap-2 mt-3">
+                <button class="btn btn-secondary" onclick="cerrarModal('modal-confirmar')">Cancelar</button>
+                <button class="btn btn-success" onclick="procesarCompra()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        verificarNombreCliente();
+
+        document.getElementById('header').innerHTML = renderizarHeader('carrito');
+        document.getElementById('footer').innerHTML = renderizarFooter();
+
+        let carritoActual = [];
+
+        function renderizarCarrito() {
+            carritoActual = obtenerCarrito();
+            const contenedor = document.getElementById('carrito-items');
+
+            if (carritoActual.length === 0) {
+                contenedor.innerHTML = `
+                    <div class="card text-center" style="padding: 4rem 2rem;">
+                        <div style="font-size: 5rem; margin-bottom: 1rem;">🛒</div>
+                        <h2>Tu carrito está vacío</h2>
+                        <p class="text-secondary mb-3">Agrega productos para comenzar tu compra</p>
+                        <a href="productos.html" class="btn btn-primary">
+                            Ver Productos
+                        </a>
+                    </div>
+                `;
+                document.getElementById('carrito-summary-content').innerHTML = '';
+                return;
+            }
+
+            contenedor.innerHTML = carritoActual.map(item => {
+                const tipoInfo = APP_CONFIG.TIPOS_PRODUCTO[item.tipo];
+                const subtotal = item.precio * item.cantidad;
+
+                return `
+                    <div class="carrito-item">
+                        <div class="item-image">
+                            ${item.imagen ? `<img src="http://localhost:3000${item.imagen}" alt="${item.nombre}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">` : tipoInfo.icono}
+                        </div>
+
+                        <div class="item-info">
+                            <div class="item-name">${item.nombre}</div>
+                            <div class="item-price">${formatearPrecio(item.precio)} c/u</div>
+                        </div>
+
+                        <div class="item-controls">
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="actualizarCantidad(${item.id}, ${item.cantidad - 1})">
+                                    -
+                                </button>
+                                <span class="quantity-display">${item.cantidad}</span>
+                                <button class="quantity-btn" onclick="actualizarCantidad(${item.id}, ${item.cantidad + 1})">
+                                    +
+                                </button>
+                            </div>
+
+                            <div class="item-total">${formatearPrecio(subtotal)}</div>
+
+                            <button class="btn btn-danger btn-sm" onclick="eliminar(${item.id})">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderizarResumen();
+        }
+
+        function renderizarResumen() {
+            const total = calcularTotalCarrito();
+            const cantidadItems = carritoActual.reduce((sum, item) => sum + item.cantidad, 0);
+
+            document.getElementById('carrito-summary-content').innerHTML = `
+                <div class="summary-row">
+                    <span>Productos:</span>
+                    <strong>${cantidadItems}</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <strong>${formatearPrecio(total)}</strong>
+                </div>
+                <div class="summary-row" style="border-bottom: none;">
+                    <span>Total:</span>
+                    <span class="summary-total">${formatearPrecio(total)}</span>
+                </div>
+                <button class="btn btn-success btn-lg mt-3" style="width: 100%;" onclick="confirmarCompra()">
+                    Finalizar Compra
+                </button>
+                <button class="btn btn-secondary mt-2" style="width: 100%;" onclick="if(confirm('¿Vaciar carrito?')) { vaciarCarrito(); renderizarCarrito(); }">
+                    Vaciar Carrito
+                </button>
+            `;
+        }
+
+        function actualizarCantidad(productoId, nuevaCantidad) {
+            if (nuevaCantidad <= 0) {
+                eliminar(productoId);
+            } else {
+                actualizarCantidadEnCarrito(productoId, nuevaCantidad);
+                renderizarCarrito();
+            }
+        }
+
+        function eliminar(productoId) {
+            if (confirm('¿Eliminar este producto del carrito?')) {
+                eliminarDelCarrito(productoId);
+                renderizarCarrito();
+                mostrarNotificacion('Producto eliminado del carrito', 'info');
+            }
+        }
+
+        function confirmarCompra() {
+            const total = calcularTotalCarrito();
+            document.getElementById('total-modal').textContent = formatearPrecio(total);
+            abrirModal('modal-confirmar');
+        }
+
+        async function procesarCompra() {
+            cerrarModal('modal-confirmar');
+            mostrarLoading('carrito-items');
+
+            try {
+                const carrito = obtenerCarrito();
+                const nombreCliente = obtenerNombreCliente();
+                const total = calcularTotalCarrito();
+
+                const ventaData = {
+                    nombreCliente,
+                    total,
+                    productos: carrito.map(item => ({
+                        productoId: item.id,
+                        cantidad: item.cantidad
+                    }))
+                };
+
+                const resultado = await crearVenta(ventaData);
+
+                // Guardar venta en sessionStorage para mostrar en ticket
+                sessionStorage.setItem('ultima_venta', JSON.stringify(resultado.venta));
+
+                // Vaciar carrito
+                vaciarCarrito();
+
+                // Redirigir a ticket
+                window.location.href = 'ticket.html';
+            } catch (error) {
+                console.error('Error al procesar compra:', error);
+                mostrarNotificacion('Error al procesar la compra. Intente nuevamente.', 'error');
+                renderizarCarrito();
+            }
+        }
+
+        // Renderizar al cargar
+        renderizarCarrito();
+    </script>
+</body>
+</html>

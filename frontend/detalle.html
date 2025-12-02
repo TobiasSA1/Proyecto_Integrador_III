@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Producto - TechStore Autoservicio</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <style>
+        .detalle-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+        }
+
+        .detalle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .detalle-imagen {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e1e8ed 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .detalle-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .detalle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detalle-tipo {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            width: fit-content;
+        }
+
+        .detalle-titulo {
+            font-size: 2.5rem;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .detalle-descripcion {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .detalle-precio {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+
+        .detalle-stock {
+            padding: 1rem;
+            background: var(--bg-color);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cantidad-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cantidad-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .cantidad-btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .cantidad-display {
+            font-size: 2rem;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .detalle-acciones {
+            display: flex;
+            gap: 1rem;
+        }
+
+        @media (max-width: 968px) {
+            .detalle-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detalle-imagen {
+                height: 400px;
+            }
+
+            .detalle-titulo {
+                font-size: 2rem;
+            }
+
+            .detalle-precio {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .detalle-imagen {
+                height: 300px;
+            }
+
+            .detalle-acciones {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="header"></div>
+
+    <div class="container detalle-container">
+        <div id="detalle-content" class="loading">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        verificarNombreCliente();
+
+        document.getElementById('header').innerHTML = renderizarHeader();
+        document.getElementById('footer').innerHTML = renderizarFooter();
+
+        // Obtener ID del producto desde la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productoId = urlParams.get('id');
+
+        if (!productoId) {
+            window.location.href = 'productos.html';
+        }
+
+        let cantidadSeleccionada = 1;
+        let productoActual = null;
+
+        cargarProducto();
+
+        async function cargarProducto() {
+            try {
+                productoActual = await obtenerProductoPorId(productoId);
+                renderizarProducto(productoActual);
+            } catch (error) {
+                document.getElementById('detalle-content').innerHTML = `
+                    <div class="card text-center" style="padding: 4rem 2rem;">
+                        <div style="font-size: 5rem; margin-bottom: 1rem;">❌</div>
+                        <h2>Producto no encontrado</h2>
+                        <p class="text-secondary mb-3">El producto que buscas no está disponible</p>
+                        <a href="productos.html" class="btn btn-primary">
+                            Volver a Productos
+                        </a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderizarProducto(producto) {
+            const tipoInfo = APP_CONFIG.TIPOS_PRODUCTO[producto.tipo];
+
+            document.getElementById('detalle-content').innerHTML = `
+                <a href="productos.html" class="btn btn-secondary mb-3">
+                    ← Volver a Productos
+                </a>
+
+                <div class="card">
+                    <div class="detalle-grid">
+                        <div>
+                            <div class="detalle-imagen">
+                                ${producto.imagen ? `<img src="http://localhost:3000${producto.imagen}" alt="${producto.nombre}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">` : tipoInfo.icono}
+                            </div>
+                        </div>
+
+                        <div class="detalle-info">
+                            <span class="detalle-tipo">
+                                ${tipoInfo.icono} ${tipoInfo.nombre}
+                            </span>
+
+                            <h1 class="detalle-titulo">${producto.nombre}</h1>
+
+                            <p class="detalle-descripcion">
+                                ${producto.descripcion || 'Este producto no tiene descripción detallada.'}
+                            </p>
+
+                            <div class="detalle-precio">
+                                ${formatearPrecio(producto.precio)}
+                            </div>
+
+                            <div class="detalle-stock">
+                                <div>
+                                    <strong>Disponibilidad:</strong>
+                                    <div style="color: ${producto.activo ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: bold;">
+                                        ${producto.activo ? '✓ En stock' : '✗ No disponible'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <strong>Stock:</strong> ${producto.stock} unidades
+                                </div>
+                            </div>
+
+                            ${producto.activo ? `
+                                <div class="card" style="background: var(--bg-color);">
+                                    <h3 class="mb-2">Cantidad</h3>
+                                    <div class="cantidad-selector">
+                                        <button class="cantidad-btn" onclick="cambiarCantidad(-1)">
+                                            <strong>-</strong>
+                                        </button>
+                                        <span class="cantidad-display" id="cantidad-display">${cantidadSeleccionada}</span>
+                                        <button class="cantidad-btn" onclick="cambiarCantidad(1)">
+                                            <strong>+</strong>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="detalle-acciones">
+                                    <button class="btn btn-success btn-lg" style="flex: 2;" onclick="agregar()">
+                                        🛒 Agregar al Carrito
+                                    </button>
+                                    <a href="carrito.html" class="btn btn-primary btn-lg" style="flex: 1;">
+                                        Ver Carrito
+                                    </a>
+                                </div>
+                            ` : `
+                                <div class="alert alert-error">
+                                    Este producto no está disponible actualmente
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function cambiarCantidad(delta) {
+            cantidadSeleccionada = Math.max(1, Math.min(99, cantidadSeleccionada + delta));
+            document.getElementById('cantidad-display').textContent = cantidadSeleccionada;
+        }
+
+        function agregar() {
+            agregarAlCarrito(productoActual, cantidadSeleccionada);
+            cantidadSeleccionada = 1;
+            document.getElementById('cantidad-display').textContent = 1;
+        }
+    </script>
+</body>
+</html>

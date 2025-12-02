@@ -1,0 +1,30 @@
+    </div><!-- Cierre del container -->
+
+    <footer class="footer">
+        <p><strong>Sistema de Autoservicio - TP Programación III</strong></p>
+        <p>Desarrollado por: Tobias Adriel Suarez</p>
+        <p>&copy; 2024 - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        // Confirmación para acciones destructivas
+        document.querySelectorAll('[data-confirm]').forEach(element => {
+            element.addEventListener('click', function(e) {
+                if (!confirm(this.getAttribute('data-confirm'))) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Auto-cerrar alertas después de 5 segundos
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

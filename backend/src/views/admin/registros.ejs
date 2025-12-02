@@ -1,0 +1,255 @@
+<%- include('../partials/header') %>
+
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        border-left: 4px solid #667eea;
+    }
+
+    .stat-card h3 {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .section {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e1e8ed;
+    }
+
+    .section-header h2 {
+        color: #2c3e50;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th,
+    .table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #e1e8ed;
+    }
+
+    .table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .table img {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+
+    .badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: bold;
+    }
+
+    .badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-info {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    @media (max-width: 768px) {
+        .table {
+            font-size: 0.9rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.5rem;
+        }
+    }
+</style>
+
+<h1>📈 Registros y Estadísticas</h1>
+
+<!-- Estadísticas Generales -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total de Ventas</h3>
+        <div class="value"><%= estadisticas.totalVentas %></div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Recaudado</h3>
+        <div class="value">$<%= parseFloat(estadisticas.totalRecaudado).toFixed(2) %></div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Promedio por Venta</h3>
+        <div class="value">$<%= parseFloat(estadisticas.promedioVenta).toFixed(2) %></div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Productos Activos</h3>
+        <div class="value"><%= estadisticas.totalProductos %></div>
+    </div>
+</div>
+
+<!-- Top 10 Productos Más Vendidos -->
+<div class="section">
+    <div class="section-header">
+        <h2>🏆 Top 10 Productos Más Vendidos</h2>
+    </div>
+
+    <% if (productosMasVendidos.length === 0) { %>
+    <p style="text-align: center; color: #666; padding: 2rem;">
+        No hay datos de ventas disponibles
+    </p>
+    <% } else { %>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Posición</th>
+                <th>Producto</th>
+                <th>Unidades Vendidas</th>
+                <th>Total Recaudado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% productosMasVendidos.forEach((producto, index) => { %>
+            <tr>
+                <td><strong>#<%= index + 1 %></strong></td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <% if (producto.imagen) { %>
+                        <img src="<%= producto.imagen %>" alt="<%= producto.nombre %>">
+                        <% } %>
+                        <span><%= producto.nombre %></span>
+                    </div>
+                </td>
+                <td><strong><%= producto.total_vendido %></strong> unidades</td>
+                <td class="text-success"><strong>$<%= parseFloat(producto.total_recaudado).toFixed(2) %></strong></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } %>
+</div>
+
+<!-- Top 10 Ventas Más Caras -->
+<div class="section">
+    <div class="section-header">
+        <h2>💰 Top 10 Ventas Más Caras</h2>
+    </div>
+
+    <% if (ventasMasCaras.length === 0) { %>
+    <p style="text-align: center; color: #666; padding: 2rem;">
+        No hay ventas registradas
+    </p>
+    <% } else { %>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID Venta</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Productos</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% ventasMasCaras.forEach(venta => { %>
+            <tr>
+                <td><span class="badge badge-info">#<%= venta.id %></span></td>
+                <td><%= venta.nombreCliente %></td>
+                <td><%= new Date(venta.fecha).toLocaleDateString('es-AR') %></td>
+                <td><%= venta.detalles.length %> productos</td>
+                <td><strong>$<%= parseFloat(venta.total).toFixed(2) %></strong></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } %>
+</div>
+
+<!-- Logs de Inicio de Sesión -->
+<div class="section">
+    <div class="section-header">
+        <h2>📋 Logs de Inicio de Sesión (Últimos 50)</h2>
+    </div>
+
+    <% if (logs.length === 0) { %>
+    <p style="text-align: center; color: #666; padding: 2rem;">
+        No hay logs registrados
+    </p>
+    <% } else { %>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Fecha</th>
+                <th>IP</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% logs.forEach(log => { %>
+            <tr>
+                <td>#<%= log.id %></td>
+                <td>
+                    <% if (log.usuario) { %>
+                        <%= log.usuario.nombre %><br>
+                        <small style="color: #666;"><%= log.usuario.email %></small>
+                    <% } else { %>
+                        <em>Usuario no disponible</em>
+                    <% } %>
+                </td>
+                <td><span class="badge badge-success"><%= log.accion %></span></td>
+                <td><%= new Date(log.fecha).toLocaleString('es-AR') %></td>
+                <td><%= log.ip || 'N/A' %></td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>
